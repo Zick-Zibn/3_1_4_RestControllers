@@ -3,7 +3,6 @@ package ru.zickzibn.springbootsecurity.entity;
 import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 
-
 import java.util.Set;
 
 @Entity
