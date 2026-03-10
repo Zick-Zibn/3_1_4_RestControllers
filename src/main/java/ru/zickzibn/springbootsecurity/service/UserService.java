@@ -8,8 +8,7 @@ import java.util.List;
 public interface UserService extends UserDetailsService{
     List<User> findAll();
     User findById(Long id);
-    User findByUsername(String username);
     void save(User user);
-    void update(User user);
+    void update(User user, Long[] roleIds);
     void delete(Long id);
 }

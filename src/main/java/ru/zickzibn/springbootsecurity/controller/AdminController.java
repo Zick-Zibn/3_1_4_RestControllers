@@ -68,19 +68,7 @@ public class AdminController {
                              @ModelAttribute("user") User user,
                              @RequestParam(value = "roleIds", required = false) Long[] roleIds) {
         user.setId(id);
-        if (roleIds != null) {
-            Set<Role> roles = new HashSet<>();
-            for (Long rid : roleIds) {
-                roleService.findAll().stream()
-                        .filter(r -> r.getId().equals(rid))
-                        .findFirst()
-                        .ifPresent(roles::add);
-            }
-            user.setRoles(roles);
-        } else {
-            user.setRoles(new HashSet<>());
-        }
-        userService.update(user);
+        userService.update(user, roleIds);
         return "redirect:/admin";
     }
 
