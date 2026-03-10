@@ -1,10 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+  <title>Добавление пользователя</title>
 </head>
 <body>
-$END$
+<h2>Добавить пользователя</h2>
+<form th:action="@{/admin/new}" th:object="${user}" method="post">
+  <div>
+    <label>Имя пользователя: <input type="text" th:field="*{username}"/></label>
+  </div>
+  <div>
+    <label>Пароль: <input type="password" th:field="*{password}"/></label>
+  </div>
+  <div>
+    <label>Имя: <input type="text" th:field="*{name}"/></label>
+  </div>
+  <div>
+    <label>Фамилия: <input type="text" th:field="*{surname}"/></label>
+  </div>
+  <div>
+    <label>Возраст: <input type="number" th:field="*{age}"/></label>
+  </div>
+  <div>
+    <label>Роли:</label>
+    <div th:each="role : ${allRoles}">
+      <input type="checkbox" th:value="${role.id}" name="roleIds" />
+      <label th:text="${role.name}"></label>
+    </div>
+  </div>
+  <div>
+    <button type="submit">Сохранить</button>
+  </div>
+</form>
+<br/>
+<a th:href="@{/admin}">Назад к списку</a>
 </body>
 </html>
