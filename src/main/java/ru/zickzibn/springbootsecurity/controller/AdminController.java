@@ -1,6 +1,8 @@
 package ru.zickzibn.springbootsecurity.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +24,10 @@ public class AdminController {
     }
 
     @GetMapping
-    public String listUsers(Model model) {
+    public String listUsers(Model model, @AuthenticationPrincipal User user) {
         model.addAttribute("users", userService.findAll());
+        model.addAttribute("allRoles", roleService.findAll());
+        model.addAttribute("userActive", user);
         return "admin/index";
     }
 
@@ -49,9 +53,9 @@ public class AdminController {
         return "admin/edit";
     }
 
-    @PostMapping("/edit/{id}")
-    public String updateUser(@PathVariable Long id,
-                             @ModelAttribute("user") User user,
+    @PostMapping("/edit")
+    public String updateUser(@RequestParam Long id,
+                             @ModelAttribute User user,
                              @RequestParam(value = "roleIds", required = false) Long[] roleIds) {
         user.setId(id);
         userService.update(user, roleIds);

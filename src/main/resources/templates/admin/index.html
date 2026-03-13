@@ -1,45 +1,271 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Панель администратора</title>
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+          integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
 </head>
-<body>
-<h2>Список пользователей</h2>
-<a th:href="@{/admin/new}">Добавить пользователя</a>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Имя пользователя</th>
-        <th>Имя</th>
-        <th>Фамилия</th>
-        <th>Возраст</th>
-        <th>Роли</th>
-        <th>Действие</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="user : ${users}">
-        <td th:text="${user.id}">1</td>
-        <td th:text="${user.username}">user</td>
-        <td th:text="${user.name}">Name</td>
-        <td th:text="${user.surname}">Surname</td>
-        <td th:text="${user.age}">25</td>
-        <td>
-            <span th:each="role : ${user.roles}" th:text="${role.name} + ' '"></span>
-        </td>
-        <td>
-            <a th:href="@{/admin/edit/{id}(id=${user.id})}">Редактировать</a>
-            <form th:action="@{/admin/delete/{id}(id=${user.id})}" method="post" style="display:inline;">
-                <button type="submit" onclick="return confirm('Are you sure?')">Удалить</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
-<br/>
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Выйти</button>
-</form>
+<body class="bg-light">
+    <!-- Навбар с информацией о пользователе и выходом -->
+    <nav class="navbar navbar-dark bg-dark d-flex justify-content-between">
+        <span>
+            <span class="navbar-brand" th:text="'Пользователь:'"></span>
+        <span class="navbar-brand font-weight-bold" th:text="${userActive.username}"></span>
+            <span class="navbar-brand" th:text="'роли:'"></span>
+        <span class="navbar-brand"
+            th:each="role : ${userActive.getRoles()}" th:text="${role} + ' '"></span>
+        </span>
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <form th:action="@{/logout}" th:method="POST">
+                    <input style="color: grey" class="btn btn-link" type="submit" value="Logout"/>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Боковая панель (меню) -->
+            <div class="col-md-3" style="min-height: 100vh; background: #ffffff;">
+                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link active" id="v-pills-home-tab" data-toggle="pill" href="#v-pills-home" role="tab" aria-controls="v-pills-home" aria-selected="true">Администрирование</a>
+                    <a class="nav-link" id="v-pills-profile-tab" data-toggle="pill" href="#v-pills-profile" role="tab" aria-controls="v-pills-profile" aria-selected="false">Пользователь</a>
+                </div>
+            </div>
+            <!-- Контент вкладок -->
+            <div class="col-md-9">
+                <div class="tab-content" id="v-pills-tabContent">
+                    <!-- Вкладка администрирования -->
+                    <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                        <h1>Панель администратора</h1>
+                        <!-- Внутренние вкладки: список пользователей и добавление -->
+                        <ul class="nav nav-tabs" id="myTab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="users-tab" data-toggle="tab" href="#users" role="tab" aria-controls="users" aria-selected="true">Список пользователей</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="add-tab" data-toggle="tab" href="#add" role="tab" aria-controls="add" aria-selected="false">Добавить пользователя</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="myTabContent">
+                            <!-- Вкладка с таблицей пользователей -->
+                            <div class="tab-pane fade show active" id="users" role="tabpanel" aria-labelledby="users-tab">
+                                <h3 class="mt-3">Список пользователей</h3>
+                                <table class="table table-striped mt-3">
+                                    <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Имя пользователя</th>
+                                        <th>Имя</th>
+                                        <th>Фамилия</th>
+                                        <th>Возраст</th>
+                                        <th>Роли</th>
+                                        <th>Действие</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:if="${users.empty}">
+                                        <td colspan="7" class="text-center">Пользователи не найдены</td>
+                                    </tr>
+                                    <tr th:each="user : ${users}" th:unless="${users.empty}">
+                                        <td th:text="${user.id}">1</td>
+                                        <td th:text="${user.username}">user</td>
+                                        <td th:text="${user.name}">Name</td>
+                                        <td th:text="${user.surname}">Surname</td>
+                                        <td th:text="${user.age}">25</td>
+                                        <td>
+                                            <span th:if="${not #lists.isEmpty(user.roles)}" th:each="role : ${user.roles}" th:text="${role.name} + ' '"></span>
+                                            <span th:if="${#lists.isEmpty(user.roles)}">—</span>
+                                        </td>
+                                        <td>
+                                            <!-- Кнопка редактирования с data-атрибутами -->
+                                            <button type="button" class="btn btn-sm btn-info edit-user-btn"
+                                                    th:data-id="${user.id}"
+                                                    th:data-username="${user.username}"
+                                                    th:data-name="${user.name}"
+                                                    th:data-surname="${user.surname}"
+                                                    th:data-age="${user.age}"
+                                                    th:data-roles="${user.roles} ? ${#strings.listJoin(user.roles.![id], ',')} : ''">
+                                                Редактировать
+                                            </button>
+                                            <!-- Форма удаления -->
+                                            <form th:action="@{/admin/delete/{id}(id=${user.id})}" method="post" style="display:inline;">
+                                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Вы уверены?')">Удалить</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- Вкладка добавления пользователя -->
+                            <div class="tab-pane fade" id="add" role="tabpanel" aria-labelledby="add-tab">
+                                <h3 class="mt-3">Добавить нового пользователя</h3>
+                                <form th:action="@{/admin/new}" method="post" class="mt-3">
+                                    <div class="form-group">
+                                        <label for="username">Имя пользователя</label>
+                                        <input type="text" class="form-control" id="username" name="username" required minlength="3">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="password">Пароль</label>
+                                        <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="name">Имя</label>
+                                        <input type="text" class="form-control" id="name" name="name">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="surname">Фамилия</label>
+                                        <input type="text" class="form-control" id="surname" name="surname">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="age">Возраст</label>
+                                        <input type="number" class="form-control" id="age" name="age" min="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="roles">Роли</label>
+                                        <select class="form-control" id="roles" name="roleIds" multiple size="3" required>
+                                            <option th:each="role : ${allRoles}" th:value="${role.id}" th:text="${role.name}"></option>
+                                        </select>
+                                        <small class="form-text text-muted">Для выбора нескольких ролей удерживайте Ctrl (Cmd на Mac)</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Вкладка профиля -->
+                    <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
+                        <h3>Профиль пользоателя</h3>
+                        <p>Информация о текущем пользователе:</p>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Имя пользователя</th>
+                                    <th>Имя</th>
+                                    <th>Фамилия</th>
+                                    <th>Возраст</th>
+                                    <th>Роли</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td th:text="${userActive.id}"></td>
+                                    <td th:text="${userActive.username}"></td>
+                                    <td th:text="${userActive.name}"></td>
+                                    <td th:text="${userActive.surname}"></td>
+                                    <td th:text="${userActive.age}"></td>
+                                    <td>
+                                        <span th:each="role : ${userActive.roles}" th:text="${role.name} + ' '"></span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования пользователя -->
+    <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-describedby="editForm" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">Редактирование пользователя</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Закрыть">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm" method="post" th:action="@{/admin/edit}">
+                        <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+                        <input type="hidden" name="id" id="editId">
+
+                        <div class="form-group">
+                            <label for="editUsername">Имя пользователя</label>
+                            <input type="text" class="form-control" id="editUsername" name="username" required minlength="3">
+                        </div>
+                        <div class="form-group">
+                            <label for="editPassword">Пароль</label>
+                            <input type="password" class="form-control" id="editPassword" name="password" placeholder="Оставьте пустым, если не хотите менять" minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="editName">Имя</label>
+                            <input type="text" class="form-control" id="editName" name="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="editSurname">Фамилия</label>
+                            <input type="text" class="form-control" id="editSurname" name="surname">
+                        </div>
+                        <div class="form-group">
+                            <label for="editAge">Возраст</label>
+                            <input type="number" class="form-control" id="editAge" name="age" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="editRoles">Роли</label>
+                            <select class="form-control" id="editRoles" name="roleIds" multiple size="3" required>
+                                <option th:each="role : ${allRoles}" th:value="${role.id}" th:text="${role.name}"></option>
+                            </select>
+                            <small class="form-text text-muted">Для выбора нескольких ролей удерживайте Ctrl (Cmd на Mac)</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                    <button type="submit" form="editForm" class="btn btn-primary">Сохранить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты Bootstrap и jQuery -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+            integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
+            integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
+            crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
+            integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV"
+            crossorigin="anonymous"></script>
+
+    <!-- Скрипт для модального окна редактирования (исправлен) -->
+    <script>
+    $(document).ready(function() {
+        $(document).on('click', '.edit-user-btn', function() {
+            const id = $(this).data('id');
+            const username = $(this).data('username');
+            const name = $(this).data('name');
+            const surname = $(this).data('surname');
+            const age = $(this).data('age');
+            const rolesString = $(this).attr('data-roles') || '';
+
+
+            const rolesArray = rolesString ? rolesString.split(',').filter(id => id.trim() !== '') : [];
+
+
+            $('#editId').val(id);
+            $('#editUsername').val(username);
+            $('#editPassword').val('');
+            $('#editName').val(name);
+            $('#editSurname').val(surname);
+            $('#editAge').val(age);
+
+            $('#editRoles option').each(function() {
+            if (rolesArray.includes($(this).val().trim())) {
+                $(this).prop('selected', true);
+            }
+        });
+
+            $('#editModal').modal('show');
+        });
+    });
+    </script>
 </body>
 </html>
