@@ -48,32 +48,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User findById(Long id) {
-        return userRepository.findById(id).orElse(null);
-    }
-
-    @Override
     @Transactional
-    public void save(User user, Long[] roleIds) {
-        this.setUserRoles(user, roleIds);
+    public void save(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        userRepository.save(user);
-    }
-
-    @Override
-    @Transactional
-    public void update(User user, Long[] roleIds) {
-
-        User existing = userRepository.findById(user.getId()).orElse(null);
-        if (existing != null) {
-            // Если пароль не введён, оставляем старый
-            if (user.getPassword() == null || user.getPassword().isEmpty()) {
-                user.setPassword(existing.getPassword());
-            } else {
-                user.setPassword(passwordEncoder.encode(user.getPassword()));
-            }
-        }
-        this.setUserRoles(user, roleIds);
         userRepository.save(user);
     }
 
