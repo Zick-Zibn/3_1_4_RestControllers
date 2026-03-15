@@ -60,16 +60,4 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 
-    public void setUserRoles(User user, Long[] roleIds) {
-        if (roleIds != null) {
-            Set<Role> roles = new HashSet<>();
-            for (Long id : roleIds) {
-                roleRepository.findAll().stream()
-                        .filter(r -> r.getId().equals(id))
-                        .findFirst()
-                        .ifPresent(roles::add);
-            }
-            user.setRoles(roles);
-        }
-    }
 }
